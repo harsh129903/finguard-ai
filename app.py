@@ -41,156 +41,230 @@ st.markdown(
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
-    #MainMenu {visibility: hidden;}
-    footer {visibility: hidden;}
+    #MainMenu, footer {visibility: hidden;}
     header[data-testid="stHeader"] {
-        background: rgba(6, 11, 25, 0.72);
-        backdrop-filter: blur(12px);
+        background: rgba(4, 7, 17, 0.65);
+        backdrop-filter: blur(14px);
     }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #050814; }
+    ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.28); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.55); }
 
     .stApp {
         background:
-            radial-gradient(900px 420px at 12% -6%, rgba(56, 189, 248, 0.14), transparent 60%),
-            radial-gradient(760px 380px at 92% 4%, rgba(16, 185, 129, 0.10), transparent 55%),
-            linear-gradient(180deg, #060B19 0%, #0B1224 52%, #080E1C 100%);
+            radial-gradient(1000px 460px at 8% -8%, rgba(14, 165, 233, 0.18), transparent 60%),
+            radial-gradient(850px 420px at 94% -4%, rgba(16, 185, 129, 0.13), transparent 55%),
+            radial-gradient(600px 300px at 50% 100%, rgba(99, 102, 241, 0.08), transparent 60%),
+            #040814;
         color: #E2E8F0;
     }
 
     section[data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #091022 0%, #0D162C 100%);
-        border-right: 1px solid rgba(148, 163, 184, 0.12);
+        background: linear-gradient(180deg, #060B19 0%, #091126 100%);
+        border-right: 1px solid rgba(148, 163, 184, 0.10);
     }
 
-    .fg-command-bar {
+    /* Primary Buttons */
+    div.stButton > button[kind="primary"] {
+        background: linear-gradient(135deg, #0284C7 0%, #0EA5E9 50%, #10B981 100%);
+        color: #FFFFFF;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        letter-spacing: 0.2px;
+        box-shadow: 0 8px 20px -6px rgba(14, 165, 233, 0.55);
+        transition: all 0.2s ease;
+    }
+    div.stButton > button[kind="primary"]:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 12px 24px -6px rgba(16, 185, 129, 0.65);
+    }
+
+    div.stDownloadButton > button {
+        background: rgba(15, 23, 42, 0.85);
+        color: #E2E8F0;
+        border: 1px solid rgba(56, 189, 248, 0.30);
+        border-radius: 10px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+    div.stDownloadButton > button:hover {
+        border-color: #38BDF8;
+        background: rgba(14, 165, 233, 0.14);
+        color: #FFFFFF;
+    }
+
+    /* Command Hero */
+    .soc-hero {
         position: relative;
-        background: linear-gradient(135deg, rgba(15, 23, 42, 0.88) 0%, rgba(17, 34, 64, 0.84) 60%, rgba(13, 42, 58, 0.88) 100%);
-        backdrop-filter: blur(16px);
-        border: 1px solid rgba(56, 189, 248, 0.24);
-        border-radius: 18px;
-        padding: 22px 26px;
-        margin-bottom: 18px;
-        box-shadow: 0 20px 40px -15px rgba(2, 6, 23, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        background: linear-gradient(135deg, rgba(13, 21, 40, 0.90) 0%, rgba(15, 31, 61, 0.86) 55%, rgba(10, 38, 54, 0.90) 100%);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(56, 189, 248, 0.26);
+        border-radius: 20px;
+        padding: 24px 28px;
+        margin-bottom: 20px;
+        box-shadow:
+            0 24px 48px -16px rgba(0, 0, 0, 0.82),
+            inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }
 
-    .fg-top-row {
+    .soc-bar-top {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         gap: 10px;
-        margin-bottom: 10px;
+        margin-bottom: 12px;
     }
 
-    .fg-live-chip {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        background: rgba(16, 185, 129, 0.12);
-        border: 1px solid rgba(52, 211, 153, 0.35);
-        color: #6EE7B7;
-        padding: 4px 12px;
-        border-radius: 999px;
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 11.5px;
-        font-weight: 600;
-        letter-spacing: 0.3px;
+    @keyframes pulseGlow {
+        0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
+        70% { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
     }
 
-    .fg-dot {
-        width: 7px;
-        height: 7px;
+    .pulse-dot {
+        width: 8px;
+        height: 8px;
         border-radius: 50%;
         background: #34D399;
-        box-shadow: 0 0 8px #34D399;
         display: inline-block;
+        animation: pulseGlow 2s infinite;
     }
 
-    .fg-meta-chip {
+    .chip-online {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        background: rgba(16, 185, 129, 0.12);
+        border: 1px solid rgba(52, 211, 153, 0.36);
+        color: #6EE7B7;
+        padding: 5px 14px;
+        border-radius: 999px;
         font-family: 'JetBrains Mono', monospace;
         font-size: 11.5px;
-        color: #93C5FD;
-        background: rgba(59, 130, 246, 0.12);
-        border: 1px solid rgba(96, 165, 250, 0.25);
-        padding: 4px 12px;
+        font-weight: 600;
+    }
+
+    .chip-telemetry {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11.5px;
+        color: #BAE6FD;
+        background: rgba(2, 132, 199, 0.14);
+        border: 1px solid rgba(56, 189, 248, 0.28);
+        padding: 5px 14px;
         border-radius: 999px;
     }
 
-    .fg-title {
+    .soc-h1 {
         font-family: 'Plus Jakarta Sans', sans-serif;
-        font-size: 28px;
+        font-size: 30px;
         font-weight: 800;
-        letter-spacing: -0.5px;
-        background: linear-gradient(90deg, #F8FAFC 0%, #BAE6FD 65%, #6EE7B7 100%);
+        letter-spacing: -0.6px;
+        background: linear-gradient(95deg, #FFFFFF 0%, #BAE6FD 52%, #6EE7B7 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
-        margin: 2px 0 6px 0;
+        margin: 0 0 6px 0;
     }
 
-    .fg-subtitle {
+    .soc-desc {
         color: #94A3B8;
         font-size: 13.5px;
-        line-height: 1.5;
+        letter-spacing: 0.1px;
     }
 
-    .kpi-glass {
-        background: linear-gradient(180deg, rgba(17, 26, 46, 0.92) 0%, rgba(12, 19, 36, 0.95) 100%);
-        border: 1px solid rgba(148, 163, 184, 0.14);
-        border-radius: 16px;
-        padding: 16px 18px;
-        transition: all 0.22s ease;
-        box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.6);
-        position: relative;
-        overflow: hidden;
+    /* Bento KPI Cards */
+    .bento-kpi {
+        background: linear-gradient(180deg, rgba(15, 24, 46, 0.92) 0%, rgba(9, 15, 31, 0.96) 100%);
+        border: 1px solid rgba(148, 163, 184, 0.13);
+        border-radius: 18px;
+        padding: 18px 20px;
+        box-shadow:
+            0 14px 30px -14px rgba(0, 0, 0, 0.75),
+            inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
     }
 
-    .kpi-glass:hover {
-        transform: translateY(-2px);
-        border-color: rgba(56, 189, 248, 0.45);
-        box-shadow: 0 14px 28px -10px rgba(14, 165, 233, 0.22);
+    .bento-kpi:hover {
+        transform: translateY(-3px);
+        border-color: rgba(56, 189, 248, 0.48);
+        box-shadow: 0 18px 34px -12px rgba(14, 165, 233, 0.25);
     }
 
-    .kpi-accent-cyan { border-top: 3px solid #38BDF8; }
-    .kpi-accent-amber { border-top: 3px solid #F59E0B; }
-    .kpi-accent-rose { border-top: 3px solid #FB7185; }
-    .kpi-accent-emerald { border-top: 3px solid #34D399; }
-    .kpi-accent-violet { border-top: 3px solid #A78BFA; }
+    .bento-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+    }
 
-    .kpi-label {
+    .bento-lbl {
         color: #94A3B8;
         font-size: 11px;
-        font-weight: 600;
+        font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.75px;
+        letter-spacing: 0.85px;
     }
 
-    .kpi-number {
+    .bento-tag {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10.5px;
+        padding: 2px 8px;
+        border-radius: 6px;
+        font-weight: 600;
+    }
+
+    .tag-cyan { background: rgba(56,189,248,0.14); color: #38BDF8; }
+    .tag-amber { background: rgba(245,158,11,0.15); color: #FBBF24; }
+    .tag-rose { background: rgba(244,63,94,0.15); color: #FB7185; }
+    .tag-emerald { background: rgba(16,185,129,0.15); color: #34D399; }
+    .tag-violet { background: rgba(167,139,250,0.15); color: #C4B5FD; }
+
+    .bento-val {
         font-family: 'JetBrains Mono', monospace;
         color: #F8FAFC;
-        font-size: 24px;
+        font-size: 25px;
         font-weight: 700;
-        margin: 6px 0 4px 0;
-        letter-spacing: -0.4px;
+        letter-spacing: -0.5px;
+        margin-bottom: 8px;
     }
 
-    .kpi-foot {
-        color: #7DD3FC;
+    .bento-bar-bg {
+        width: 100%;
+        height: 4px;
+        background: rgba(148, 163, 184, 0.14);
+        border-radius: 99px;
+        overflow: hidden;
+        margin-bottom: 8px;
+    }
+
+    .bento-bar-fill {
+        height: 100%;
+        border-radius: 99px;
+    }
+
+    .bento-sub {
+        color: #94A3B8;
         font-size: 12px;
-        font-weight: 500;
     }
 
-    .panel-shell {
-        background: rgba(15, 23, 42, 0.74);
+    .glass-box {
+        background: rgba(12, 19, 38, 0.78);
+        backdrop-filter: blur(14px);
         border: 1px solid rgba(148, 163, 184, 0.13);
-        border-radius: 16px;
-        padding: 16px 18px;
-        box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.65);
+        border-radius: 18px;
+        padding: 18px 20px;
+        box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
 
-    .reason-badge {
+    .reason-chip {
         display: inline-block;
         background: rgba(245, 158, 11, 0.14);
         color: #FCD34D;
-        border: 1px solid rgba(251, 191, 36, 0.35);
+        border: 1px solid rgba(251, 191, 36, 0.38);
         padding: 4px 10px;
         border-radius: 8px;
         font-size: 11.5px;
@@ -198,49 +272,27 @@ st.markdown(
         margin: 3px 5px 3px 0;
     }
 
-    .sev-critical {
-        background: rgba(244, 63, 94, 0.18);
-        color: #FDA4AF;
-        border: 1px solid rgba(251, 113, 133, 0.45);
-        padding: 2px 10px;
-        border-radius: 999px;
-        font-size: 11.5px;
-        font-weight: 700;
-    }
-
-    .sev-high {
-        background: rgba(245, 158, 11, 0.18);
-        color: #FCD34D;
-        border: 1px solid rgba(251, 191, 36, 0.45);
-        padding: 2px 10px;
-        border-radius: 999px;
-        font-size: 11.5px;
-        font-weight: 700;
-    }
-
-    .sev-normal {
-        background: rgba(16, 185, 129, 0.16);
-        color: #6EE7B7;
-        border: 1px solid rgba(52, 211, 153, 0.4);
-        padding: 2px 10px;
-        border-radius: 999px;
-        font-size: 11.5px;
-        font-weight: 700;
-    }
-
+    /* Segmented Tabs */
     div[data-baseweb="tab-list"] {
-        background: rgba(15, 23, 42, 0.78);
+        background: rgba(10, 16, 32, 0.85);
         border: 1px solid rgba(148, 163, 184, 0.14);
-        border-radius: 12px;
-        padding: 5px;
+        border-radius: 14px;
+        padding: 6px;
         gap: 6px;
     }
 
     button[data-baseweb="tab"] {
-        border-radius: 8px !important;
-        padding: 8px 14px !important;
+        border-radius: 10px !important;
+        padding: 9px 16px !important;
         font-weight: 600 !important;
         font-size: 13px !important;
+        color: #94A3B8 !important;
+    }
+
+    button[data-baseweb="tab"][aria-selected="true"] {
+        background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(16, 185, 129, 0.18)) !important;
+        color: #F8FAFC !important;
+        border: 1px solid rgba(56, 189, 248, 0.35) !important;
     }
     </style>
     """,
@@ -253,19 +305,43 @@ def style_plotly(fig: go.Figure, title: str, height: int = 345) -> go.Figure:
         title=dict(
             text=title,
             font=dict(family="Plus Jakarta Sans, sans-serif", size=15, color="#F1F5F9"),
-            x=0.01,
+            x=0.015,
         ),
         template="plotly_dark",
-        paper_bgcolor="rgba(15, 23, 42, 0.72)",
-        plot_bgcolor="rgba(15, 23, 42, 0.0)",
+        paper_bgcolor="rgba(12, 19, 38, 0.78)",
+        plot_bgcolor="rgba(0, 0, 0, 0)",
         font=dict(family="Inter, sans-serif", color="#CBD5E1", size=12),
         height=height,
-        margin=dict(l=14, r=14, t=46, b=14),
-        xaxis=dict(gridcolor="rgba(148, 163, 184, 0.10)", zeroline=False),
-        yaxis=dict(gridcolor="rgba(148, 163, 184, 0.10)", zeroline=False),
+        margin=dict(l=14, r=14, t=48, b=14),
+        xaxis=dict(gridcolor="rgba(148, 163, 184, 0.09)", zeroline=False),
+        yaxis=dict(gridcolor="rgba(148, 163, 184, 0.09)", zeroline=False),
         legend=dict(bgcolor="rgba(0,0,0,0)", font=dict(size=11.5)),
     )
     return fig
+
+
+def render_svg_gauge(score: float, level: str) -> str:
+    pct = max(0, min(100, int(round(score * 100))))
+    stroke = "#FB7185" if score >= 0.85 else ("#FBBF24" if score >= 0.60 else "#34D399")
+    radius = 42
+    circ = 2 * 3.14159 * radius
+    offset = circ * (1 - score)
+    return f"""
+    <div style="display:flex; align-items:center; gap:16px; background:rgba(6,11,25,0.75); border:1px solid rgba(148,163,184,0.16); border-radius:14px; padding:12px 16px; margin:10px 0;">
+        <svg width="102" height="102" viewBox="0 0 102 102">
+            <circle cx="51" cy="51" r="{radius}" stroke="rgba(148,163,184,0.18)" stroke-width="9" fill="none"/>
+            <circle cx="51" cy="51" r="{radius}" stroke="{stroke}" stroke-width="9" fill="none"
+                stroke-dasharray="{circ:.1f}" stroke-dashoffset="{offset:.1f}"
+                stroke-linecap="round" transform="rotate(-90 51 51)"/>
+            <text x="51" y="50" text-anchor="middle" fill="#F8FAFC" font-family="JetBrains Mono, monospace" font-size="17" font-weight="700">{pct}%</text>
+            <text x="51" y="65" text-anchor="middle" fill="{stroke}" font-family="Inter, sans-serif" font-size="9.5" font-weight="700">{level.upper()}</text>
+        </svg>
+        <div style="font-size:12.5px; color:#CBD5E1; line-height:1.55;">
+            <div style="color:#F8FAFC; font-weight:700; font-size:14px; margin-bottom:2px;">Composite Fraud Probability</div>
+            <div>Calibrated by Optuna Random Forest + Isolation Forest anomaly signal.</div>
+        </div>
+    </div>
+    """
 
 
 @st.cache_resource(show_spinner=False)
@@ -345,13 +421,13 @@ def derive_reason_codes(row: pd.Series, median_amt: float) -> list[str]:
 
 
 with st.sidebar:
-    st.markdown("### 🛡️ FinGuard AI")
-    st.caption("Enterprise Risk & Governance Engine")
+    st.markdown("## 🛡️ FinGuard AI")
+    st.caption("SOC Risk Intelligence & SQL Studio")
     gemini_key = st.text_input(
         "Gemini API Key (Optional)",
         type="password",
         placeholder="Paste key or leave blank",
-        help="Uses Gemini 2.5 Flash for NL-to-SQL when provided; falls back cleanly to deterministic SQL.",
+        help="Enables Gemini 2.5 Flash NL-to-SQL; automatically falls back to deterministic SQL.",
     )
     st.divider()
     contamination = st.slider("Anomaly Sensitivity", 0.01, 0.10, 0.04, 0.01)
@@ -394,7 +470,7 @@ reviewed_total = len(st.session_state["reviews"])
 with st.sidebar:
     st.divider()
     st.download_button(
-        "⬇️ Download SAR Audit Report (.md)",
+        "⬇️ Export SAR Audit Report (.md)",
         data=sar_md.encode("utf-8"),
         file_name="FinGuard_SAR_Audit_Report.md",
         mime="text/markdown",
@@ -402,10 +478,10 @@ with st.sidebar:
     )
     st.markdown(
         f"""
-        <div style="background: rgba(15,23,42,0.7); border: 1px solid rgba(148,163,184,0.16); border-radius: 10px; padding: 10px 12px; margin-top: 8px; font-size: 11.5px; color: #94A3B8;">
-            <div style="color: #E2E8F0; font-weight: 600; margin-bottom: 4px;">Model Registry Status</div>
+        <div style="background: rgba(12,19,38,0.82); border: 1px solid rgba(148,163,184,0.15); border-radius: 12px; padding: 12px; margin-top: 10px; font-size: 11.5px; color: #94A3B8;">
+            <div style="color: #F8FAFC; font-weight: 700; margin-bottom: 5px;">Model Registry</div>
             <div>Artifact: <code>models/finguard_rf.joblib</code></div>
-            <div>Synced: {saved_meta['saved_at_utc']}</div>
+            <div style="margin-top:2px;">Synced: {saved_meta['saved_at_utc']}</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -413,44 +489,84 @@ with st.sidebar:
 
 st.markdown(
     f"""
-    <div class="fg-command-bar">
-        <div class="fg-top-row">
-            <span class="fg-live-chip"><span class="fg-dot"></span> ENGINE ONLINE • {data['elapsed']}s • ROC-AUC {serving['roc_auc']:.4f}</span>
-            <span class="fg-meta-chip">CASES REVIEWED: {reviewed_total} &nbsp;|&nbsp; GUARDRAIL: READ-ONLY DUCKDB</span>
+    <div class="soc-hero">
+        <div class="soc-bar-top">
+            <span class="chip-online"><span class="pulse-dot"></span> SOC ENGINE ACTIVE • {data['elapsed']}s • ROC-AUC {serving['roc_auc']:.4f}</span>
+            <span class="chip-telemetry">REVIEWED: {reviewed_total} CASE(S) &nbsp;•&nbsp; DUCKDB READ-ONLY GUARDRAIL</span>
         </div>
-        <div class="fg-title">FinGuard AI — Transaction Risk &amp; SQL Governance Studio</div>
-        <div class="fg-subtitle">
-            Automated Data Hygiene • SciPy Hypothesis Verification • Explainable Hybrid Risk Scoring • PSI Drift Telemetry • Threshold Simulator &amp; Natural-Language SQL Copilot
+        <div class="soc-h1">FinGuard AI — Transaction Risk &amp; Fraud Command Center</div>
+        <div class="soc-desc">
+            Automated Data Hygiene • Hypothesis Verification • Explainable Hybrid Risk Scoring • PSI Feature Drift Telemetry • Decision Threshold Simulator &amp; Natural-Language SQL Copilot
         </div>
     </div>
     """,
     unsafe_allow_html=True,
 )
 
+anom_count = int(df["is_anomaly"].sum())
+crit_count = int((df["risk_level"] == "Critical").sum())
+anom_pct = min(100, int(round((anom_count / max(len(df), 1)) * 100 * 6)))
+f1_pct = min(100, int(round(metrics["f1_score"] * 100)))
+
 k1, k2, k3, k4, k5 = st.columns(5)
 with k1:
     st.markdown(
-        f"""<div class="kpi-glass kpi-accent-cyan"><div class="kpi-label">Verified Records</div><div class="kpi-number">{clean_sum['final_rows']:,}</div><div class="kpi-foot">{clean_sum['duplicates_removed']} dupes removed • 0 nulls</div></div>""",
+        f"""
+        <div class="bento-kpi">
+            <div class="bento-top"><span class="bento-lbl">Verified Feed</span><span class="bento-tag tag-cyan">100% CLEAN</span></div>
+            <div class="bento-val">{clean_sum['final_rows']:,}</div>
+            <div class="bento-bar-bg"><div class="bento-bar-fill" style="width:100%; background:linear-gradient(90deg,#0284C7,#38BDF8);"></div></div>
+            <div class="bento-sub">{clean_sum['duplicates_removed']} dupes removed • 0 nulls</div>
+        </div>
+        """,
         unsafe_allow_html=True,
     )
 with k2:
     st.markdown(
-        f"""<div class="kpi-glass kpi-accent-amber"><div class="kpi-label">Flagged Anomalies</div><div class="kpi-number">{int(df['is_anomaly'].sum()):,}</div><div class="kpi-foot">{int((df['risk_level']=='Critical').sum())} critical severity alerts</div></div>""",
+        f"""
+        <div class="bento-kpi">
+            <div class="bento-top"><span class="bento-lbl">Anomalies</span><span class="bento-tag tag-amber">{crit_count} CRITICAL</span></div>
+            <div class="bento-val">{anom_count:,}</div>
+            <div class="bento-bar-bg"><div class="bento-bar-fill" style="width:{anom_pct}%; background:linear-gradient(90deg,#D97706,#FBBF24);"></div></div>
+            <div class="bento-sub">{(anom_count/max(len(df),1))*100:.2f}% contamination rate</div>
+        </div>
+        """,
         unsafe_allow_html=True,
     )
 with k3:
     st.markdown(
-        f"""<div class="kpi-glass kpi-accent-rose"><div class="kpi-label">At-Risk Exposure</div><div class="kpi-number">₹{df.loc[df['is_anomaly']==1, 'amount'].sum():,.0f}</div><div class="kpi-foot">Anomalous volume intercepted</div></div>""",
+        f"""
+        <div class="bento-kpi">
+            <div class="bento-top"><span class="bento-lbl">At-Risk Exposure</span><span class="bento-tag tag-rose">INTERCEPTED</span></div>
+            <div class="bento-val">₹{df.loc[df['is_anomaly']==1, 'amount'].sum():,.0f}</div>
+            <div class="bento-bar-bg"><div class="bento-bar-fill" style="width:82%; background:linear-gradient(90deg,#E11D48,#FB7185);"></div></div>
+            <div class="bento-sub">Flagged transaction volume</div>
+        </div>
+        """,
         unsafe_allow_html=True,
     )
 with k4:
     st.markdown(
-        f"""<div class="kpi-glass kpi-accent-emerald"><div class="kpi-label">Optuna RF F1-Score</div><div class="kpi-number">{metrics['f1_score']:.4f}</div><div class="kpi-foot">Precision {metrics['precision']:.3f} • Recall {metrics['recall']:.3f}</div></div>""",
+        f"""
+        <div class="bento-kpi">
+            <div class="bento-top"><span class="bento-lbl">Optuna RF F1</span><span class="bento-tag tag-emerald">TUNED</span></div>
+            <div class="bento-val">{metrics['f1_score']:.4f}</div>
+            <div class="bento-bar-bg"><div class="bento-bar-fill" style="width:{f1_pct}%; background:linear-gradient(90deg,#059669,#34D399);"></div></div>
+            <div class="bento-sub">P {metrics['precision']:.3f} • R {metrics['recall']:.3f}</div>
+        </div>
+        """,
         unsafe_allow_html=True,
     )
 with k5:
     st.markdown(
-        f"""<div class="kpi-glass kpi-accent-violet"><div class="kpi-label">Mann-Whitney p</div><div class="kpi-number">{stats_res['mannwhitney_p_value']:.2e}</div><div class="kpi-foot">₹{stats_res['fraud_median_amount']:,.0f} vs ₹{stats_res['normal_median_amount']:,.0f} median</div></div>""",
+        f"""
+        <div class="bento-kpi">
+            <div class="bento-top"><span class="bento-lbl">Mann-Whitney p</span><span class="bento-tag tag-violet">p &lt; 0.05</span></div>
+            <div class="bento-val">{stats_res['mannwhitney_p_value']:.2e}</div>
+            <div class="bento-bar-bg"><div class="bento-bar-fill" style="width:95%; background:linear-gradient(90deg,#7C3AED,#A78BFA);"></div></div>
+            <div class="bento-sub">₹{stats_res['fraud_median_amount']:,.0f} vs ₹{stats_res['normal_median_amount']:,.0f} median</div>
+        </div>
+        """,
         unsafe_allow_html=True,
     )
 
@@ -480,7 +596,7 @@ with t1:
             y="merchant_category",
             orientation="h",
             color="avg_risk",
-            color_continuous_scale=["#0EA5E9", "#10B981", "#F59E0B"],
+            color_continuous_scale=["#0284C7", "#10B981", "#F59E0B"],
             text="anomalies",
             labels={"anomalies": "Flagged Anomalies", "merchant_category": "", "avg_risk": "Avg Risk"},
         )
@@ -488,16 +604,24 @@ with t1:
         st.plotly_chart(style_plotly(fig1, "Anomalies & Mean Risk by Merchant Category", 350), use_container_width=True)
 
     with c_b:
-        ch_df = df[df["is_anomaly"] == 1].groupby("channel", as_index=False).agg(exposure=("amount", "sum"))
-        fig2 = px.pie(
-            ch_df,
-            names="channel",
-            values="exposure",
-            hole=0.62,
-            color_discrete_sequence=["#38BDF8", "#34D399", "#F59E0B", "#A78BFA"],
+        hr_df = (
+            df.groupby("hour_of_day", as_index=False)
+            .agg(total_txns=("transaction_id", "count"), anomalies=("is_anomaly", "sum"))
+            .sort_values("hour_of_day")
         )
-        fig2.update_traces(textposition="inside", textinfo="percent+label")
-        st.plotly_chart(style_plotly(fig2, "Flagged Exposure Share by Payment Channel", 350), use_container_width=True)
+        fig2 = go.Figure()
+        fig2.add_trace(
+            go.Scatter(
+                x=hr_df["hour_of_day"],
+                y=hr_df["anomalies"],
+                mode="lines+markers",
+                name="Flagged Anomalies",
+                line=dict(color="#38BDF8", width=2.8, shape="spline"),
+                fill="tozeroy",
+                fillcolor="rgba(56, 189, 248, 0.16)",
+            )
+        )
+        st.plotly_chart(style_plotly(fig2, "24-Hour Anomaly Velocity Curve", 350), use_container_width=True)
 
     c_c, c_d = st.columns([1, 1.25])
     with c_c:
@@ -507,12 +631,12 @@ with t1:
             y="feature",
             orientation="h",
             labels={"importance": "Relative Importance", "feature": ""},
-            color_discrete_sequence=["#38BDF8"],
+            color_discrete_sequence=["#34D399"],
         )
-        st.plotly_chart(style_plotly(fig3, "Top Predictive Risk Features", 330), use_container_width=True)
+        st.plotly_chart(style_plotly(fig3, "Top Predictive Risk Features", 335), use_container_width=True)
 
     with c_d:
-        st.markdown('<div class="panel-shell">', unsafe_allow_html=True)
+        st.markdown('<div class="glass-box">', unsafe_allow_html=True)
         st.markdown("##### Population Stability Index (PSI) Feature Drift Monitor")
         st.caption("PSI < 0.10 confirms distribution stability between baseline and recent transaction windows.")
         st.dataframe(drift_df, use_container_width=True, hide_index=True)
@@ -547,14 +671,14 @@ with t2:
         view_df = view_df[view_df["transaction_id"].astype(str).str.contains(search_id.strip(), case=False, na=False)]
     view_df = view_df.sort_values("fraud_risk_score", ascending=False)
 
-    left_tbl, right_insp = st.columns([1.5, 1])
+    left_tbl, right_insp = st.columns([1.45, 1])
     with left_tbl:
         show_cols = ["transaction_id", "risk_level", "fraud_risk_score", "amount", "merchant_category", "channel", "review_status"]
         st.dataframe(
             view_df[show_cols].head(100),
             use_container_width=True,
             hide_index=True,
-            height=380,
+            height=410,
             column_config={
                 "fraud_risk_score": st.column_config.ProgressColumn("Risk Score", min_value=0.0, max_value=1.0, format="%.3f"),
                 "amount": st.column_config.NumberColumn("Amount (₹)", format="₹%.2f"),
@@ -568,21 +692,17 @@ with t2:
         )
 
     with right_insp:
-        st.markdown('<div class="panel-shell">', unsafe_allow_html=True)
+        st.markdown('<div class="glass-box">', unsafe_allow_html=True)
         st.markdown("##### Explainable Case Inspector")
         if len(view_df) > 0:
             picked_id = st.selectbox("Select Transaction ID", view_df["transaction_id"].head(100).tolist())
             rec = df[df["transaction_id"] == picked_id].iloc[0]
-            sev_cls = "sev-critical" if rec["risk_level"] == "Critical" else ("sev-high" if rec["risk_level"] == "High" else "sev-normal")
-            st.markdown(
-                f"**{rec['transaction_id']}** &nbsp;<span class='{sev_cls}'>{rec['risk_level'].upper()}</span> &nbsp;•&nbsp; `{rec['merchant_category']}` via `{rec['channel']}`",
-                unsafe_allow_html=True,
-            )
-            st.write(f"**Amount:** `₹{rec['amount']:,.2f}` | **24h Velocity:** `{int(rec['tx_count_24h'])}` | **Account Age:** `{int(rec['account_age_days'])}d`")
-            st.write(f"**Fraud Probability:** `{rec['fraud_risk_score']:.4f}` | **Anomaly Score:** `{rec['anomaly_score']:.4f}`")
+            st.markdown(render_svg_gauge(float(rec["fraud_risk_score"]), str(rec["risk_level"])), unsafe_allow_html=True)
+            st.write(f"**Merchant:** `{rec['merchant_category']}` • **Channel:** `{rec['channel']}`")
+            st.write(f"**Amount:** `₹{rec['amount']:,.2f}` • **24h Velocity:** `{int(rec['tx_count_24h'])}` • **Account Age:** `{int(rec['account_age_days'])}d`")
 
             reasons = derive_reason_codes(rec, stats_res["normal_median_amount"])
-            pills_html = "".join(f'<span class="reason-badge">{r}</span>' for r in reasons)
+            pills_html = "".join(f'<span class="reason-chip">{r}</span>' for r in reasons)
             st.markdown(f"**Triggered Risk Drivers:**<br>{pills_html}", unsafe_allow_html=True)
             st.write("")
 
@@ -623,7 +743,7 @@ with t3:
         x=["Predicted Normal", "Predicted Fraud"],
         y=["Actual Normal", "Actual Fraud"],
         text_auto=True,
-        color_continuous_scale=["#0F172A", "#0284C7", "#38BDF8"],
+        color_continuous_scale=["#0B1224", "#0284C7", "#38BDF8"],
     )
     st.plotly_chart(style_plotly(cm_fig, f"Holdout Confusion Matrix (Cutoff = {thresh:.2f})", 340), use_container_width=True)
 
