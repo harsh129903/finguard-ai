@@ -1,0 +1,26 @@
+{
+  "saved_at_utc": "2026-12-15 16:18:10 UTC",
+  "metrics": {
+    "precision": 0.9901,
+    "recall": 1.0,
+    "f1_score": 0.995,
+    "best_params": {
+      "n_estimators": 90,
+      "max_depth": 18,
+      "min_samples_split": 10,
+      "min_samples_leaf": 5
+    },
+    "test_rows": 2501
+  },
+  "stats_results": {
+    "fraud_count": 400,
+    "normal_count": 9601,
+    "fraud_median_amount": 3985.44,
+    "normal_median_amount": 660.27,
+    "welch_t_stat": 14.6063,
+    "welch_p_value": 5.022005293486636e-39,
+    "mannwhitney_u_stat": 3503482.5,
+    "mannwhitney_p_value": 2.5101866204081035e-172,
+    "statistically_significant_0_05": true
+  }
+}

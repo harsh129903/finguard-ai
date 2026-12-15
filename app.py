@@ -5,7 +5,16 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import auc, confusion_matrix, f1_score, precision_score, recall_score, roc_curve
+from sklearn.metrics import (
+    auc,
+    average_precision_score,
+    confusion_matrix,
+    f1_score,
+    precision_recall_curve,
+    precision_score,
+    recall_score,
+    roc_curve,
+)
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 import streamlit as st
@@ -47,7 +56,6 @@ st.markdown(
         backdrop-filter: blur(14px);
     }
 
-    /* Custom Scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #050814; }
     ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.28); border-radius: 99px; }
@@ -67,7 +75,6 @@ st.markdown(
         border-right: 1px solid rgba(148, 163, 184, 0.10);
     }
 
-    /* Primary Buttons */
     div.stButton > button[kind="primary"] {
         background: linear-gradient(135deg, #0284C7 0%, #0EA5E9 50%, #10B981 100%);
         color: #FFFFFF;
@@ -97,7 +104,6 @@ st.markdown(
         color: #FFFFFF;
     }
 
-    /* Command Hero */
     .soc-hero {
         position: relative;
         background: linear-gradient(135deg, rgba(13, 21, 40, 0.90) 0%, rgba(15, 31, 61, 0.86) 55%, rgba(10, 38, 54, 0.90) 100%);
@@ -176,7 +182,6 @@ st.markdown(
         letter-spacing: 0.1px;
     }
 
-    /* Bento KPI Cards */
     .bento-kpi {
         background: linear-gradient(180deg, rgba(15, 24, 46, 0.92) 0%, rgba(9, 15, 31, 0.96) 100%);
         border: 1px solid rgba(148, 163, 184, 0.13);
@@ -272,7 +277,6 @@ st.markdown(
         margin: 3px 5px 3px 0;
     }
 
-    /* Segmented Tabs */
     div[data-baseweb="tab-list"] {
         background: rgba(10, 16, 32, 0.85);
         border: 1px solid rgba(148, 163, 184, 0.14);
@@ -371,6 +375,8 @@ def fit_serving_pipeline(df: pd.DataFrame, best_params: dict):
     test_probs = pipe.predict_proba(X_test)[:, 1]
     fpr, tpr, _ = roc_curve(y_test, test_probs)
     roc_auc = float(auc(fpr, tpr))
+    pr_prec, pr_rec, _ = precision_recall_curve(y_test, test_probs)
+    pr_auc = float(average_precision_score(y_test, test_probs))
 
     ohe_cols = list(
         pipe.named_steps["prep"].named_transformers_["cat"].get_feature_names_out(CATEGORICAL_FEATURES)
@@ -389,6 +395,9 @@ def fit_serving_pipeline(df: pd.DataFrame, best_params: dict):
         "fpr": fpr,
         "tpr": tpr,
         "roc_auc": roc_auc,
+        "pr_prec": pr_prec,
+        "pr_rec": pr_rec,
+        "pr_auc": pr_auc,
         "fi_df": fi_df,
     }
 
@@ -422,7 +431,7 @@ def derive_reason_codes(row: pd.Series, median_amt: float) -> list[str]:
 
 with st.sidebar:
     st.markdown("## 🛡️ FinGuard AI")
-    st.caption("SOC Risk Intelligence & SQL Studio")
+    st.caption("SOC Risk Intelligence & REST Microservice")
     gemini_key = st.text_input(
         "Gemini API Key (Optional)",
         type="password",
@@ -479,8 +488,9 @@ with st.sidebar:
     st.markdown(
         f"""
         <div style="background: rgba(12,19,38,0.82); border: 1px solid rgba(148,163,184,0.15); border-radius: 12px; padding: 12px; margin-top: 10px; font-size: 11.5px; color: #94A3B8;">
-            <div style="color: #F8FAFC; font-weight: 700; margin-bottom: 5px;">Model Registry</div>
-            <div>Artifact: <code>models/finguard_rf.joblib</code></div>
+            <div style="color: #F8FAFC; font-weight: 700; margin-bottom: 5px;">Deployment Artifacts</div>
+            <div>Model: <code>models/finguard_rf.joblib</code></div>
+            <div>REST API: <code>uvicorn api:app</code></div>
             <div style="margin-top:2px;">Synced: {saved_meta['saved_at_utc']}</div>
         </div>
         """,
@@ -491,12 +501,12 @@ st.markdown(
     f"""
     <div class="soc-hero">
         <div class="soc-bar-top">
-            <span class="chip-online"><span class="pulse-dot"></span> SOC ENGINE ACTIVE • {data['elapsed']}s • ROC-AUC {serving['roc_auc']:.4f}</span>
+            <span class="chip-online"><span class="pulse-dot"></span> SOC ENGINE ACTIVE • {data['elapsed']}s • ROC-AUC {serving['roc_auc']:.4f} • PR-AUC {serving['pr_auc']:.4f}</span>
             <span class="chip-telemetry">REVIEWED: {reviewed_total} CASE(S) &nbsp;•&nbsp; DUCKDB READ-ONLY GUARDRAIL</span>
         </div>
         <div class="soc-h1">FinGuard AI — Transaction Risk &amp; Fraud Command Center</div>
         <div class="soc-desc">
-            Automated Data Hygiene • Hypothesis Verification • Explainable Hybrid Risk Scoring • PSI Feature Drift Telemetry • Decision Threshold Simulator &amp; Natural-Language SQL Copilot
+            Automated Data Hygiene • Hypothesis Verification • Explainable Hybrid Risk Scoring • PSI Drift Telemetry • What-If Risk Sandbox &amp; Natural-Language SQL Copilot
         </div>
     </div>
     """,
@@ -576,8 +586,8 @@ t1, t2, t3, t4, t5 = st.tabs(
     [
         "📊 Overview & Drift Telemetry",
         "🔎 Explainable Case Inspector",
-        "🎛️ Threshold & Cost Simulator",
-        "⚡ Live Batch Scoring",
+        "🎛️ Threshold & PR-Curve Lab",
+        "⚡ Live Scoring & What-If Sandbox",
         "💬 AI SQL Copilot & Guardrail",
     ]
 )
@@ -645,7 +655,7 @@ with t1:
         summary_rows = [
             {"Control Check": "Row Deduplication", "Result": f"{clean_sum['initial_rows']:,} raw → {clean_sum['final_rows']:,} clean ({clean_sum['duplicates_removed']} removed)"},
             {"Control Check": "Median Amount Shift", "Result": f"Flagged ₹{stats_res['fraud_median_amount']:,.2f} vs Normal ₹{stats_res['normal_median_amount']:,.2f}"},
-            {"Control Check": "ROC-AUC / F1-Score", "Result": f"AUC {serving['roc_auc']:.4f} | F1 {metrics['f1_score']:.4f}"},
+            {"Control Check": "ROC-AUC / PR-AUC", "Result": f"ROC {serving['roc_auc']:.4f} | PR {serving['pr_auc']:.4f}"},
             {"Control Check": "Optuna Best Params", "Result": json.dumps(metrics["best_params"])},
         ]
         st.dataframe(pd.DataFrame(summary_rows), use_container_width=True, hide_index=True)
@@ -718,7 +728,7 @@ with t2:
         st.markdown("</div>", unsafe_allow_html=True)
 
 with t3:
-    st.markdown("##### Decision Threshold & Fraud Loss Prevention Simulator")
+    st.markdown("##### Decision Threshold, Precision-Recall & Fraud Loss Lab")
     thresh = st.slider("Classification Probability Cutoff", 0.10, 0.95, 0.50, 0.05)
     y_true = serving["y_test"]
     y_prob = serving["test_probs"]
@@ -738,55 +748,122 @@ with t3:
     sc3.metric("Simulated F1-Score", f"{sim_f1:.3f}", f"True Positives: {tp}")
     sc4.metric("Prevented Fraud Loss", f"₹{prevented_inr:,.0f}", f"Missed: ₹{missed_inr:,.0f}")
 
-    cm_fig = px.imshow(
-        [[tn, fp], [fn, tp]],
-        x=["Predicted Normal", "Predicted Fraud"],
-        y=["Actual Normal", "Actual Fraud"],
-        text_auto=True,
-        color_continuous_scale=["#0B1224", "#0284C7", "#38BDF8"],
-    )
-    st.plotly_chart(style_plotly(cm_fig, f"Holdout Confusion Matrix (Cutoff = {thresh:.2f})", 340), use_container_width=True)
+    cm_col, pr_col = st.columns(2)
+    with cm_col:
+        cm_fig = px.imshow(
+            [[tn, fp], [fn, tp]],
+            x=["Predicted Normal", "Predicted Fraud"],
+            y=["Actual Normal", "Actual Fraud"],
+            text_auto=True,
+            color_continuous_scale=["#0B1224", "#0284C7", "#38BDF8"],
+        )
+        st.plotly_chart(style_plotly(cm_fig, f"Holdout Confusion Matrix (Cutoff = {thresh:.2f})", 340), use_container_width=True)
+
+    with pr_col:
+        pr_fig = go.Figure()
+        pr_fig.add_trace(
+            go.Scatter(
+                x=serving["pr_rec"],
+                y=serving["pr_prec"],
+                mode="lines",
+                name=f"PR Curve (AP = {serving['pr_auc']:.4f})",
+                line=dict(color="#34D399", width=2.6),
+                fill="tozeroy",
+                fillcolor="rgba(52, 211, 153, 0.14)",
+            )
+        )
+        pr_fig.add_trace(
+            go.Scatter(
+                x=[sim_rec],
+                y=[sim_prec],
+                mode="markers",
+                name=f"Current Cutoff ({thresh:.2f})",
+                marker=dict(color="#FBBF24", size=12, line=dict(color="#040814", width=2)),
+            )
+        )
+        pr_fig.update_xaxes(title="Recall")
+        pr_fig.update_yaxes(title="Precision")
+        st.plotly_chart(style_plotly(pr_fig, "Precision-Recall Trade-off Curve", 340), use_container_width=True)
 
 with t4:
-    st.markdown("##### Real-Time Batch Transaction Risk Scoring")
-    sample_cols = ["transaction_id", "amount", "merchant_category", "channel", "account_age_days", "tx_count_24h", "hour_of_day"]
-    sample_csv = df[sample_cols].head(15).to_csv(index=False).encode("utf-8")
-    st.download_button(
-        "⬇️ Download Sample Batch Template (15 Rows)",
-        data=sample_csv,
-        file_name="finguard_sample_batch.csv",
-        mime="text/csv",
-    )
+    w_col, b_col = st.columns([1.05, 1.25])
+    with w_col:
+        st.markdown('<div class="glass-box">', unsafe_allow_html=True)
+        st.markdown("##### Interactive Single-Transaction What-If Simulator")
+        st.caption("Adjust behavioral parameters to test live Optuna Random Forest scoring.")
 
-    uploaded = st.file_uploader("Upload Transaction Batch CSV", type=["csv"])
-    if uploaded is not None:
-        batch_df = pd.read_csv(uploaded)
-        required = {"amount", "merchant_category", "channel", "account_age_days", "tx_count_24h", "hour_of_day"}
-        missing_req = required - set(batch_df.columns)
-        if missing_req:
-            st.error(f"Missing required columns: {sorted(missing_req)}")
-        else:
-            scored_batch = batch_df.copy()
-            if "transaction_id" not in scored_batch.columns:
-                scored_batch["transaction_id"] = [f"BATCH_{i+1:04d}" for i in range(len(scored_batch))]
-            scored_batch["log_amount"] = np.log1p(scored_batch["amount"].clip(lower=0))
-            scored_batch["amount_to_age_ratio"] = scored_batch["amount"] / (scored_batch["account_age_days"] + 1.0)
-            scored_batch["anomaly_score"] = 0.0
-            scored_batch["is_anomaly"] = 0
+        sim_amt = st.number_input("Transaction Amount (₹)", min_value=50.0, max_value=250000.0, value=14500.0, step=500.0)
+        sim_cat = st.selectbox("Merchant Category", sorted(df["merchant_category"].unique()))
+        sim_ch = st.selectbox("Payment Channel", sorted(df["channel"].unique()))
+        sim_age = st.slider("Account Age (Days)", 1, 1500, 14, 1)
+        sim_vel = st.slider("Transactions in Last 24h", 1, 25, 9, 1)
+        sim_hr = st.slider("Hour of Day (0-23)", 0, 23, 2, 1)
 
-            probs = serving["pipeline"].predict_proba(scored_batch[NUMERIC_FEATURES + CATEGORICAL_FEATURES])[:, 1]
-            scored_batch["fraud_risk_score"] = np.round(probs, 4)
-            scored_batch["risk_level"] = scored_batch["fraud_risk_score"].apply(risk_bucket)
+        sim_row = pd.Series(
+            {
+                "amount": sim_amt,
+                "log_amount": float(np.log1p(sim_amt)),
+                "account_age_days": sim_age,
+                "tx_count_24h": sim_vel,
+                "hour_of_day": sim_hr,
+                "amount_to_age_ratio": sim_amt / (sim_age + 1.0),
+                "anomaly_score": -0.15 if (sim_amt > 10000 or sim_vel >= 6) else 0.05,
+                "is_anomaly": 1 if (sim_amt > 10000 and sim_vel >= 6) else 0,
+                "merchant_category": sim_cat,
+                "channel": sim_ch,
+            }
+        )
+        sim_prob = float(serving["pipeline"].predict_proba(pd.DataFrame([sim_row])[NUMERIC_FEATURES + CATEGORICAL_FEATURES])[0, 1])
+        sim_lvl = risk_bucket(sim_prob)
+        st.markdown(render_svg_gauge(sim_prob, sim_lvl), unsafe_allow_html=True)
 
-            st.success(f"Scored {len(scored_batch):,} transactions in real time.")
-            out_cols = ["transaction_id", "risk_level", "fraud_risk_score", "amount", "merchant_category", "channel", "tx_count_24h", "account_age_days"]
-            st.dataframe(scored_batch[out_cols], use_container_width=True, hide_index=True)
-            st.download_button(
-                "⬇️ Download Scored Batch CSV",
-                data=scored_batch[out_cols].to_csv(index=False).encode("utf-8"),
-                file_name="finguard_scored_batch.csv",
-                mime="text/csv",
-            )
+        sim_reasons = derive_reason_codes(sim_row, stats_res["normal_median_amount"])
+        st.markdown("".join(f'<span class="reason-chip">{r}</span>' for r in sim_reasons), unsafe_allow_html=True)
+        st.markdown("</div>", unsafe_allow_html=True)
+
+    with b_col:
+        st.markdown('<div class="glass-box">', unsafe_allow_html=True)
+        st.markdown("##### Real-Time Batch CSV Scoring")
+        st.caption("Upload a CSV batch or test with the pre-formatted sample template.")
+        sample_cols = ["transaction_id", "amount", "merchant_category", "channel", "account_age_days", "tx_count_24h", "hour_of_day"]
+        sample_csv = df[sample_cols].head(15).to_csv(index=False).encode("utf-8")
+        st.download_button(
+            "⬇️ Download Sample Batch Template (15 Rows)",
+            data=sample_csv,
+            file_name="finguard_sample_batch.csv",
+            mime="text/csv",
+        )
+
+        uploaded = st.file_uploader("Upload Transaction Batch CSV", type=["csv"])
+        if uploaded is not None:
+            batch_df = pd.read_csv(uploaded)
+            required = {"amount", "merchant_category", "channel", "account_age_days", "tx_count_24h", "hour_of_day"}
+            missing_req = required - set(batch_df.columns)
+            if missing_req:
+                st.error(f"Missing required columns: {sorted(missing_req)}")
+            else:
+                scored_batch = batch_df.copy()
+                if "transaction_id" not in scored_batch.columns:
+                    scored_batch["transaction_id"] = [f"BATCH_{i+1:04d}" for i in range(len(scored_batch))]
+                scored_batch["log_amount"] = np.log1p(scored_batch["amount"].clip(lower=0))
+                scored_batch["amount_to_age_ratio"] = scored_batch["amount"] / (scored_batch["account_age_days"] + 1.0)
+                scored_batch["anomaly_score"] = 0.0
+                scored_batch["is_anomaly"] = 0
+
+                probs = serving["pipeline"].predict_proba(scored_batch[NUMERIC_FEATURES + CATEGORICAL_FEATURES])[:, 1]
+                scored_batch["fraud_risk_score"] = np.round(probs, 4)
+                scored_batch["risk_level"] = scored_batch["fraud_risk_score"].apply(risk_bucket)
+
+                st.success(f"Scored {len(scored_batch):,} transactions in real time.")
+                out_cols = ["transaction_id", "risk_level", "fraud_risk_score", "amount", "merchant_category", "channel", "tx_count_24h", "account_age_days"]
+                st.dataframe(scored_batch[out_cols], use_container_width=True, hide_index=True, height=280)
+                st.download_button(
+                    "⬇️ Download Scored Batch CSV",
+                    data=scored_batch[out_cols].to_csv(index=False).encode("utf-8"),
+                    file_name="finguard_scored_batch.csv",
+                    mime="text/csv",
+                )
+        st.markdown("</div>", unsafe_allow_html=True)
 
 with t5:
     st.markdown("##### Natural-Language Read-Only DuckDB SQL Copilot")
@@ -808,7 +885,21 @@ with t5:
         q_ms = round((time.perf_counter() - t_q) * 1000, 1)
         st.success(f"**Engine:** `{res['mode']}` | **Latency:** `{q_ms} ms` — {res['explanation']}")
         st.code(res["sql"], language="sql")
-        st.dataframe(res["result_df"], use_container_width=True, hide_index=True)
+
+        res_df = res["result_df"]
+        st.dataframe(res_df, use_container_width=True, hide_index=True)
+
+        num_cols = res_df.select_dtypes(include="number").columns.tolist()
+        cat_cols = [c for c in res_df.columns if c not in num_cols and "id" not in c.lower()]
+        if len(cat_cols) >= 1 and len(num_cols) >= 1 and 2 <= len(res_df) <= 20:
+            auto_fig = px.bar(
+                res_df,
+                x=cat_cols[0],
+                y=num_cols[0],
+                color=num_cols[0],
+                color_continuous_scale=["#0284C7", "#34D399"],
+            )
+            st.plotly_chart(style_plotly(auto_fig, f"Copilot Auto-Chart: {num_cols[0]} by {cat_cols[0]}", 290), use_container_width=True)
 
     st.divider()
     st.markdown("##### Read-Only SQL Security Guardrail Sandbox")

@@ -1,0 +1,13 @@
+﻿pandas
+numpy
+scipy
+scikit-learn
+optuna
+duckdb
+plotly
+streamlit
+joblib
+google-genai
+fastapi
+uvicorn
+pydantic
