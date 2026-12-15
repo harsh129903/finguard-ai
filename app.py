@@ -19,6 +19,12 @@ from src.ml_models import (
     run_isolation_forest,
     train_and_evaluate_classifier,
 )
+from src.model_registry import (
+    build_sar_audit_markdown,
+    load_model_bundle,
+    run_drift_audit,
+    save_model_bundle,
+)
 from src.sql_copilot import answer_natural_language_query, validate_read_only_sql
 
 st.set_page_config(
@@ -192,13 +198,7 @@ with st.sidebar:
     )
     contamination = st.slider("Anomaly Sensitivity", 0.01, 0.10, 0.04, 0.01)
     optuna_trials = st.slider("Optuna Trials", 5, 25, 10, 1)
-    run_btn = st.button("Re-Train Pipeline", type="primary", use_container_width=True)
-
-    st.divider()
-    st.caption("Subsystem Telemetry")
-    st.markdown("🟢 ETL & SciPy Hypothesis Tests")
-    st.markdown("🟢 Isolation Forest + Optuna RF")
-    st.markdown("🟢 Read-Only DuckDB Guardrail")
+    run_btn = st.button("Re-Train & Persist Model", type="primary", use_container_width=True)
 
 if "fg_data" not in st.session_state or run_btn:
     with st.spinner("Running ETL, hypothesis verification, and Optuna risk modeling..."):
@@ -228,15 +228,29 @@ stats_res = data["stats_results"]
 metrics = data["metrics"]
 clean_sum = data["cleaning_summary"]
 serving = fit_serving_pipeline(df, metrics["best_params"])
+saved_meta = save_model_bundle(serving["pipeline"], metrics, stats_res)
+drift_df = run_drift_audit(df)
+sar_md = build_sar_audit_markdown(df, clean_sum, stats_res, metrics, st.session_state["reviews"])
 reviewed_total = len(st.session_state["reviews"])
+
+with st.sidebar:
+    st.divider()
+    st.download_button(
+        "⬇️ Download SAR Compliance Report (.md)",
+        data=sar_md.encode("utf-8"),
+        file_name="FinGuard_SAR_Audit_Report.md",
+        mime="text/markdown",
+        use_container_width=True,
+    )
+    st.caption(f"Artifact: models/finguard_rf.joblib\nSaved: {saved_meta['saved_at_utc']}")
 
 st.markdown(
     f"""
     <div class="hero-box">
-        <span class="pill-live">● LIVE &amp; READY &nbsp;|&nbsp; {data['elapsed']}s &nbsp;|&nbsp; ROC-AUC {serving['roc_auc']:.4f} &nbsp;|&nbsp; {reviewed_total} CASE(S) REVIEWED</span>
+        <span class="pill-live">● LIVE &amp; PERSISTED &nbsp;|&nbsp; {data['elapsed']}s &nbsp;|&nbsp; ROC-AUC {serving['roc_auc']:.4f} &nbsp;|&nbsp; {reviewed_total} CASE(S) REVIEWED</span>
         <div class="hero-h1">FinGuard AI — Enterprise Transaction Risk &amp; SQL Studio</div>
         <div class="hero-p">
-            Automated Data Governance • Hypothesis Verification • Explainable Hybrid ML Risk Scoring • Threshold Simulator • Batch Inference &amp; Read-Only SQL Copilot
+            Automated Data Governance • Hypothesis Verification • Explainable Hybrid ML Scoring • PSI Drift Monitor • Threshold Simulator &amp; Read-Only SQL Copilot
         </div>
     </div>
     """,
@@ -274,7 +288,7 @@ st.write("")
 
 t1, t2, t3, t4, t5 = st.tabs(
     [
-        "📊 Overview & Diagnostics",
+        "📊 Overview & Drift Monitor",
         "🔎 Explainable Case Inspector",
         "🎛️ Threshold & Cost Simulator",
         "⚡ Live Batch Scoring",
@@ -342,7 +356,7 @@ with t1:
         )
         st.plotly_chart(fig2, use_container_width=True)
 
-    c_c, c_d, c_e = st.columns([1, 1, 1.1])
+    c_c, c_d = st.columns([1, 1.25])
     with c_c:
         fig3 = px.bar(
             serving["fi_df"].sort_values("importance", ascending=True),
@@ -363,41 +377,18 @@ with t1:
         st.plotly_chart(fig3, use_container_width=True)
 
     with c_d:
-        med_df = pd.DataFrame(
-            {
-                "Group": ["Normal (0)", "Flagged (1)"],
-                "Median Amount (₹)": [stats_res["normal_median_amount"], stats_res["fraud_median_amount"]],
-            }
-        )
-        fig4 = px.bar(
-            med_df,
-            x="Group",
-            y="Median Amount (₹)",
-            color="Group",
-            text_auto="₹.2f",
-            title="Median Amount Shift (p < 0.05)",
-            color_discrete_map={"Normal (0)": "#38BDF8", "Flagged (1)": "#F59E0B"},
-        )
-        fig4.update_layout(
-            template="plotly_dark",
-            paper_bgcolor="#152238",
-            plot_bgcolor="#152238",
-            showlegend=False,
-            height=330,
-            margin=dict(l=10, r=10, t=40, b=10),
-        )
-        st.plotly_chart(fig4, use_container_width=True)
+        st.markdown("##### Population Stability Index (PSI) Feature Drift Monitor")
+        st.caption("PSI < 0.10 indicates stable distribution between baseline and recent transaction windows.")
+        st.dataframe(drift_df, use_container_width=True, hide_index=True)
 
-    with c_e:
-        st.markdown("##### Governance & Audit Summary")
+        st.markdown("##### Governance & Statistical Summary")
         summary_rows = [
             {"Check": "Raw -> Clean", "Details": f"{clean_sum['initial_rows']:,} -> {clean_sum['final_rows']:,} ({clean_sum['duplicates_removed']} dupes)"},
-            {"Check": "Missing Cells", "Details": f"{data['raw_profile']['total_missing_cells']} fixed -> 0 nulls"},
+            {"Check": "Median Amount", "Details": f"Fraud ₹{stats_res['fraud_median_amount']:,.2f} vs Normal ₹{stats_res['normal_median_amount']:,.2f}"},
             {"Check": "Mann-Whitney p", "Details": f"{stats_res['mannwhitney_p_value']:.2e}"},
-            {"Check": "Welch's t-Test", "Details": f"t={stats_res['welch_t_stat']}, p={stats_res['welch_p_value']:.2e}"},
             {"Check": "Optuna Params", "Details": json.dumps(metrics["best_params"])},
         ]
-        st.dataframe(pd.DataFrame(summary_rows), use_container_width=True, hide_index=True, height=280)
+        st.dataframe(pd.DataFrame(summary_rows), use_container_width=True, hide_index=True)
 
 with t2:
     f1, f2, f3, f4 = st.columns([1.2, 1.2, 1, 1.1])
@@ -467,8 +458,6 @@ with t2:
 
 with t3:
     st.markdown("##### Decision Threshold & Fraud Loss Prevention Simulator")
-    st.caption("Adjust the classification probability cutoff to inspect Precision/Recall trade-offs and prevented fraud loss on the holdout validation set.")
-
     thresh = st.slider("Fraud Probability Decision Threshold", 0.10, 0.95, 0.50, 0.05)
     y_true = serving["y_test"]
     y_prob = serving["test_probs"]
@@ -507,8 +496,6 @@ with t3:
 
 with t4:
     st.markdown("##### Live Batch Transaction Risk Scoring")
-    st.caption("Upload a CSV with transaction features (or download the sample batch template) to score new transactions in real time.")
-
     sample_cols = ["transaction_id", "amount", "merchant_category", "channel", "account_age_days", "tx_count_24h", "hour_of_day"]
     sample_csv = df[sample_cols].head(15).to_csv(index=False).encode("utf-8")
     st.download_button(

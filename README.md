@@ -1,17 +1,21 @@
-# FinGuard AI — Transaction Anomaly Detection & Secure SQL Copilot
+﻿# FinGuard AI — Enterprise Financial Anomaly Detection & SQL Governance Studio
 
-End-to-end financial transaction analytics, anomaly detection, and read-only natural-language SQL querying app built with Python, Pandas, NumPy, DuckDB, SciPy, Scikit-learn, Optuna, Google Gemini API, and Streamlit.
+FinGuard AI is an end-to-end financial transaction risk intelligence, anomaly detection, and read-only natural-language SQL Copilot built with Python, Pandas, NumPy, SciPy, Scikit-learn, Optuna, DuckDB, Plotly, and Streamlit.
 
-## Architecture Flow
+## Key Capabilities
 
-1. **Data Generation & Profiling (`src/generate_data.py`, `src/data_pipeline.py`)**: Generates synthetic financial transactions with injected missing values, duplicates, and anomalies, then profiles, cleans, and engineers features using Pandas and NumPy.
-2. **Statistical Significance (`src/data_pipeline.py`)**: Runs SciPy statistical tests (Welch's t-test and Mann-Whitney U test) on transaction amounts.
-3. **Anomaly & Risk Modeling (`src/ml_models.py`)**: Runs unsupervised `IsolationForest` and trains an `Optuna`-tuned `RandomForestClassifier`, evaluating precision, recall, and F1-score.
-4. **Read-Only SQL Copilot (`src/sql_copilot.py`)**: Uses Google Gemini API (when `GEMINI_API_KEY` is provided) with strict read-only `SELECT`/`WITH` validation against DuckDB and a deterministic rule-based fallback.
-5. **Interactive Dashboard (`app.py`)**: Streamlit UI with KPIs, Matplotlib/Seaborn charts, high-risk table, and SQL Copilot.
+- **Automated Data Profiling & Hygiene (`src/data_pipeline.py`)**: Deduplicates raw transaction feeds, imputes missing values, engineers behavioral risk ratios (`log_amount`, `amount_to_age_ratio`), and verifies statistical separation between normal and anomalous activity using Welch's t-test and Mann-Whitney U tests.
+- **Hybrid Anomaly & Supervised Risk Engine (`src/ml_models.py`, `src/anomaly_pipeline.py`)**: Combines unsupervised Isolation Forest anomaly scoring with an Optuna-tuned balanced Random Forest classifier, saving trained artifacts via `joblib` (`src/model_registry.py`).
+- **Explainable Triage & Drift Monitoring (`src/model_registry.py`, `app.py`)**: Surfaces per-transaction reason codes, analyst case dispositions, Population Stability Index (PSI) feature drift audits, interactive threshold/loss-prevention simulation, batch CSV inference, and downloadable SAR/compliance audit reports.
+- **Read-Only DuckDB SQL Governance Copilot (`src/sql_copilot.py`)**: Translates natural-language risk queries into validated read-only SQL (Gemini 2.5 Flash with deterministic rule fallback) protected against DDL/DML and multi-statement injection.
 
-## Run Locally
+## Project Structure
 
-python -m pip install -r requirements.txt
-python src\generate_data.py
-python -m streamlit run app.py
+- `app.py`: Interactive Streamlit and Plotly risk intelligence console
+- `src/generate_data.py`: Synthetic financial transaction generator with realistic fraud patterns
+- `src/data_pipeline.py`: Data cleaning, feature engineering, and SciPy hypothesis tests
+- `src/ml_models.py`: Isolation Forest and Optuna hyperparameter-tuned Random Forest
+- `src/anomaly_pipeline.py`: End-to-end CLI pipeline orchestrator
+- `src/model_registry.py`: `joblib` model persistence, PSI drift audit, and SAR markdown report builder
+- `src/sql_copilot.py`: Read-only SQL validator and natural-language query engine
+- `tests/test_finguard.py`: Automated `pytest` verification suite
