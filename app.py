@@ -806,6 +806,7 @@ with t4:
                 "account_age_days": sim_age,
                 "tx_count_24h": sim_vel,
                 "hour_of_day": sim_hr,
+                "day_of_week": 1,
                 "amount_to_age_ratio": sim_amt / (sim_age + 1.0),
                 "anomaly_score": -0.15 if (sim_amt > 10000 or sim_vel >= 6) else 0.05,
                 "is_anomaly": 1 if (sim_amt > 10000 and sim_vel >= 6) else 0,
@@ -925,3 +926,4 @@ with t5:
             st.success(f"Safe Read-Only Query: `{reason}`")
         else:
             st.error(f"Blocked Unsafe Query: {reason}")
+
